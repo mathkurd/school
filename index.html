@@ -3,29 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>چیدمان معلمان و درس‌ها - الگوریتم ژنتیک</title>
+<title>چیدمان درسی کلاس‌ها - الگوریتم ژنتیک (کروموزوم ۳×۵)</title>
 <style>
   :root{
     --bg:#f4f6f8; --card:#ffffff; --line:#d7dde3; --primary:#1e6091;
-    --danger:#ffb3b3; --text:#222;
+    --danger:#ffb3b3; --text:#222; --ok:#e8f5e9;
   }
   *{box-sizing:border-box;}
-  body{
-    margin:0; padding:12px; background:var(--bg); color:var(--text);
-    font-family:Tahoma, "Segoe UI", sans-serif; font-size:13px;
-  }
+  body{margin:0; padding:12px; background:var(--bg); color:var(--text);
+    font-family:Tahoma, "Segoe UI", sans-serif; font-size:13px;}
   h1{font-size:16px; margin:0 0 10px; color:var(--primary);}
-  fieldset{
-    border:1px solid var(--line); border-radius:8px; background:var(--card);
-    padding:10px 12px; margin:0 0 10px;
-  }
+  fieldset{border:1px solid var(--line); border-radius:8px; background:var(--card);
+    padding:10px 12px; margin:0 0 10px;}
   legend{font-weight:bold; color:var(--primary); padding:0 6px;}
   label{display:inline-flex; align-items:center; gap:4px; margin:3px 6px 3px 0;}
   input[type=number]{width:64px; padding:3px 5px; border:1px solid var(--line); border-radius:5px;}
-  button{
-    padding:6px 12px; border:1px solid var(--line); border-radius:6px;
-    background:#fff; cursor:pointer; font-family:inherit; font-size:13px;
-  }
+  button{padding:6px 12px; border:1px solid var(--line); border-radius:6px;
+    background:#fff; cursor:pointer; font-family:inherit; font-size:13px;}
   button:hover{background:#eef3f7;}
   button:disabled{opacity:.5; cursor:not-allowed;}
   button.primary{background:var(--primary); color:#fff; border-color:var(--primary);}
@@ -33,17 +27,16 @@
   button.small{padding:2px 6px; font-size:11px;}
   .layout{display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap;}
   .panel{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px;}
-  .day-panel{flex:0 0 auto; max-height:620px; overflow:auto;}
+  .day-panel{flex:0 0 auto; max-height:640px; overflow:auto;}
   .tables-panel{flex:1 1 640px; min-width:320px;}
   table{border-collapse:collapse;}
-  th,td{border:1px solid var(--line); padding:3px 5px; text-align:center; font-size:12px; vertical-align:top;}
+  th,td{border:1px solid var(--line); padding:3px 5px; text-align:center;
+    font-size:12px; vertical-align:top;}
   th{background:#eef3f7; font-weight:bold;}
   .day-check{width:16px; height:16px;}
-  .grid-cell{
-    min-width:58px; height:28px; background:#fff; border:1px solid var(--line);
+  .grid-cell{min-width:64px; height:34px; background:#fff; border:1px solid var(--line);
     border-radius:3px; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; font-size:11px; line-height:1.2;
-  }
+    justify-content:center; font-size:10px; line-height:1.15; padding:2px;}
   .grid-cell.empty{background:var(--danger);}
   .grid-cell .sub{font-size:9px; color:#555;}
   .grade-table{margin:0 8px 10px 0; display:inline-block; vertical-align:top;}
@@ -51,68 +44,58 @@
   progress{width:240px; height:16px;}
   .outputs{display:flex; gap:10px; flex-wrap:wrap;}
   .outputs > div{flex:1 1 420px; min-width:300px;}
-  pre{
-    background:#fbfbfb; border:1px solid var(--line); border-radius:6px;
+  pre{background:#fbfbfb; border:1px solid var(--line); border-radius:6px;
     padding:8px; margin:0; height:220px; overflow:auto;
     font-family:Consolas, monospace; font-size:12px; white-space:pre;
-    direction:ltr; text-align:left;
-  }
+    direction:ltr; text-align:left;}
   #log{direction:rtl; text-align:right; background:#f8f8f8;}
   .flex-row{display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center;}
   .hint{font-size:11px; color:#666;}
-
-  /* کشویی درس‌ها */
   .dropdown{position:relative; display:inline-block;}
   .dropdown > button{min-width:110px; font-size:11px; padding:4px 8px;}
-  .dropdown-panel{
-    position:absolute; z-index:50; top:100%; right:0;
+  .dropdown-panel{position:absolute; z-index:50; top:100%; right:0;
     background:#fff; border:1px solid var(--line); border-radius:6px;
-    box-shadow:0 4px 12px rgba(0,0,0,.15);
-    padding:6px; min-width:190px; max-height:230px; overflow:auto;
-    display:none;
-  }
+    box-shadow:0 4px 12px rgba(0,0,0,.15); padding:6px; min-width:200px;
+    max-height:240px; overflow:auto; display:none;}
   .dropdown-panel.open{display:block;}
-  .dropdown-panel label{
-    display:flex; align-items:center; gap:4px; margin:2px 0;
-    font-size:11px; cursor:pointer;
-  }
-  .dropdown-panel .dd-btns{
-    display:flex; gap:4px; margin-bottom:4px; padding-bottom:4px;
-    border-bottom:1px solid var(--line);
-  }
+  .dropdown-panel label{display:flex; align-items:center; gap:4px; margin:2px 0;
+    font-size:11px; cursor:pointer;}
+  .dropdown-panel .dd-btns{display:flex; gap:4px; margin-bottom:4px;
+    padding-bottom:4px; border-bottom:1px solid var(--line);}
   .lesson-cell{display:flex; align-items:center; gap:6px;}
-  .lesson-summary{
-    font-size:11px; color:#1e6091; max-width:170px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    cursor:default;
-  }
+  .lesson-summary{font-size:11px; color:#1e6091; max-width:170px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:default;}
   .lesson-summary.none{color:#999;}
-
-  /* جدول خلاصه زنده */
   .live-summary{margin-top:8px;}
   .live-summary table{width:100%;}
   .live-summary th, .live-summary td{font-size:11px; padding:2px 4px;}
+  .badge{display:inline-block; padding:1px 5px; border-radius:10px;
+    background:#eef3f7; color:#1e6091; font-size:10px; margin:1px;}
+  .badge.bad{background:#ffe0e0; color:#a00;}
 </style>
 </head>
 <body>
 
-<h1>چیدمان معلمان و درس‌ها — الگوریتم ژنتیک</h1>
+<h1>چیدمان درسی کلاس‌ها — الگوریتم ژنتیک (کروموزوم ۳×۵)</h1>
 
 <fieldset>
   <legend>تنظیمات</legend>
   <div class="flex-row">
-    <label>تعداد معلمان <input type="number" id="nTeachers" value="13" min="2" max="40"></label>
-    <label>تعداد نسل‌ها <input type="number" id="nGens" value="100" min="10" max="2000"></label>
-    <label>اندازه جمعیت <input type="number" id="nPop" value="30" min="4" max="200"></label>
+    <label>تعداد معلمان <input type="number" id="nTeachers" value="15" min="2" max="60"></label>
+    <label>تعداد نسل‌ها <input type="number" id="nGens" value="300" min="10" max="5000"></label>
+    <label>اندازه جمعیت <input type="number" id="nPop" value="40" min="4" max="300"></label>
     <button class="primary" id="btnBuild">ساخت جدول‌ها</button>
   </div>
   <div class="flex-row" style="margin-top:6px;">
     <span>تعداد کلاس‌ها:</span>
-    <label>پایه هفتم <input type="number" id="cls7" value="2" min="0" max="10"></label>
-    <label>پایه هشتم <input type="number" id="cls8" value="2" min="0" max="10"></label>
-    <label>پایه نهم <input type="number" id="cls9" value="2" min="0" max="10"></label>
+    <label>پایه هفتم <input type="number" id="cls7" value="1" min="0" max="10"></label>
+    <label>پایه هشتم <input type="number" id="cls8" value="1" min="0" max="10"></label>
+    <label>پایه نهم <input type="number" id="cls9" value="1" min="0" max="10"></label>
   </div>
-  <div class="hint">با هر تغییر، جدول‌ها و محاسبات به‌طور خودکار به‌روز می‌شوند.</div>
+  <div class="hint">
+    هر کلاس یک کروموزوم ۳×۵ است؛ ژن‌ها طبق برنامهٔ درسی ثابت (جمعاً ۱۵ ژن) چیده می‌شوند.
+    هر معلم برای هر درس/پایه/روز باید در دسترس باشد.
+  </div>
 </fieldset>
 
 <div class="layout">
@@ -129,9 +112,9 @@
   <button id="btnClear">🧹 پاک کردن</button>
   <label>نمایش:
     <select id="viewMode">
-      <option value="teacher">معلم</option>
+      <option value="both">درس + معلم</option>
       <option value="lesson">درس</option>
-      <option value="both">هر دو</option>
+      <option value="teacher">معلم</option>
     </select>
   </label>
   <progress id="progress" value="0" max="100"></progress>
@@ -153,117 +136,38 @@
 /* ================= ثابت‌ها ================= */
 const DAYS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه"];
 const N_DAYS = DAYS.length;
-const PRIMES = [11, 13, 17, 19, 23];
-const COEFS = [1, 3, 7];
 const ROWS = 3;
-const TABLE_COLS = 3;
 const GRADES = ["هفتم", "هشتم", "نهم"];
 const MAX_CLASSES = 10;
 const DELAY_MS = 15;
 
-const LESSONS = [
-  "فارسی", "علوم تجربی", "مطالعات اجتماعی", "ریاضی",
-  "پیام‌های آسمانی", "آموزش قرآن", "عربی", "زبان انگلیسی",
-  "فرهنگ و هنر", "کار و فناوری", "تربیت بدنی",
-  "تفکر و سبک زندگی", "آمادگی دفاعی"
+/* برنامهٔ درسی ثابت: ۱۵ ژن */
+const LESSON_PLAN = [
+  "فارسی", "فارسی",
+  "علوم تجربی", "علوم تجربی",
+  "مطالعات اجتماعی",
+  "ریاضی", "ریاضی",
+  "پیام‌های آسمانی",
+  "آموزش قرآن",
+  "عربی",
+  "زبان انگلیسی",
+  "فرهنگ و هنر",
+  "کار و فناوری",
+  "تربیت بدنی",
+  "تفکر و سبک زندگی"
 ];
+const N_GENES = LESSON_PLAN.length; // 15
 
-function cellValue(tIdx, c){
-  return PRIMES[c] * COEFS[tIdx % COEFS.length];
-}
+const LESSONS = [...new Set(LESSON_PLAN)];
 
-/* ================= چیدمان ================= */
-function buildLayout(nTables, availablePerDay, priority, tableGrades,
-                     teacherGrades, teacherLessons, gradeLessonPref, seed=42){
-  const rng = mulberry32(seed);
-  const grid = new Map();
-  const empty = [];
-  for(let c=0; c<N_DAYS; c++){
-    const pool = availablePerDay[c];
-    const usedInTable = Array.from({length:nTables}, () => new Set());
-    for(let r=0; r<ROWS; r++){
-      const usedSlot = new Set();
-      const order = shuffle([...Array(nTables).keys()], rng);
-      for(const t of order){
-        const key = `${t},${r},${c}`;
-        const cands = pool.filter(n =>
-          !usedInTable[t].has(n) && !usedSlot.has(n) &&
-          teacherGrades[n].has(tableGrades[t])
-        );
-        if(cands.length === 0){
-          grid.set(key, null);
-          empty.push([t,r,c]);
-          continue;
-        }
-        cands.sort((a,b) => (priority[a] ?? 999) - (priority[b] ?? 999));
-        const top = cands.slice(0, 2);
-        const name = top[Math.floor(rng()*top.length)];
-        usedInTable[t].add(name);
-        usedSlot.add(name);
+/* درس‌هایی که در یک روز نباید تکرار شوند */
+const NO_REPEAT_IN_DAY = new Set(["علوم تجربی"]);
 
-        const allowed = teacherLessons[name];
-        const pref = gradeLessonPref[tableGrades[t]] || [];
-        let lesson = null;
-        for(const lp of pref){
-          if(allowed.has(lp)){ lesson = lp; break; }
-        }
-        if(!lesson){
-          const arr = [...allowed];
-          if(arr.length) lesson = arr[Math.floor(rng()*arr.length)];
-        }
-        grid.set(key, {teacher:name, lesson: lesson});
-      }
-    }
-  }
-  return {grid, empty};
-}
-
-function computeTotals(grid, names){
-  const totals = {}, counts = {};
-  for(const n of names){ totals[n]=0; counts[n]=0; }
-  for(const [key, cell] of grid){
-    if(!cell || !cell.teacher) continue;
-    const [t,r,c] = key.split(",").map(Number);
-    totals[cell.teacher] += cellValue(t,c);
-    counts[cell.teacher] += 1;
-  }
-  return {totals, counts};
-}
-
-function countViolations(grid, nTables){
-  let v = 0;
-  for(let r=0; r<ROWS; r++){
-    for(let c=0; c<N_DAYS; c++){
-      const names = [];
-      for(let t=0; t<nTables; t++){
-        const cell = grid.get(`${t},${r},${c}`);
-        if(cell && cell.teacher) names.push(cell.teacher);
-      }
-      v += names.length - new Set(names).size;
-    }
-  }
-  for(let t=0; t<nTables; t++){
-    for(let c=0; c<N_DAYS; c++){
-      const names = [];
-      for(let r=0; r<ROWS; r++){
-        const cell = grid.get(`${t},${r},${c}`);
-        if(cell && cell.teacher) names.push(cell.teacher);
-      }
-      v += names.length - new Set(names).size;
-    }
-  }
-  for(let c=0; c<N_DAYS; c++){
-    const pairs = [];
-    for(let t=0; t<nTables; t++){
-      for(let r=0; r<ROWS; r++){
-        const cell = grid.get(`${t},${r},${c}`);
-        if(cell && cell.teacher && cell.lesson)
-          pairs.push(cell.teacher + "|" + cell.lesson);
-      }
-    }
-    v += pairs.length - new Set(pairs).size;
-  }
-  return v;
+function cellValue(r, c){
+  // ارزش خانه: ستون (روز) عدد اول، ردیف ضریب
+  const PRIMES = [11, 13, 17, 19, 23];
+  const COEFS = [1, 3, 7];
+  return PRIMES[c] * COEFS[r % COEFS.length];
 }
 
 /* ================= ابزارها ================= */
@@ -291,76 +195,244 @@ function mean(vals){
   return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
 }
 
+/* ================= ساخت کروموزوم ================= */
+/* کروموزوم: ماتریس 3×5 از نام درس‌ها (یا null اگر نامعتبر) */
+function makeChromosome(rng=Math.random){
+  // چیدمان تصادفی ۱۵ ژن در ۳ ردیف و ۵ ستون
+  const genes = shuffle([...LESSON_PLAN], rng);
+  const matrix = [];
+  for(let r=0; r<ROWS; r++){
+    matrix.push(genes.slice(r*N_DAYS, (r+1)*N_DAYS));
+  }
+  // تلاش برای رفع تکرار در ستون و علوم تکراری در روز
+  repairChromosome(matrix, rng);
+  return matrix;
+}
+
+/* اصلاح: در هر ستون درس تکراری نباشد؛ علوم در دو ستون مختلف */
+function repairChromosome(matrix, rng=Math.random){
+  for(let pass=0; pass<20; pass++){
+    let changed = false;
+    for(let c=0; c<N_DAYS; c++){
+      const col = [matrix[0][c], matrix[1][c], matrix[2][c]];
+      const seen = new Map();
+      for(let r=0; r<ROWS; r++){
+        const l = matrix[r][c];
+        if(seen.has(l)){
+          // پیدا کردن یک خانه در ستون دیگر که تعویض بی‌خطر باشد
+          let done = false;
+          for(let c2=0; c2<N_DAYS && !done; c2++){
+            if(c2 === c) continue;
+            for(let r2=0; r2<ROWS && !done; r2++){
+              const other = matrix[r2][c2];
+              if(other === l) continue;
+              // بررسی اینکه تعویض باعث تکرار در ستون c2 نشود
+              const col2 = [matrix[0][c2], matrix[1][c2], matrix[2][c2]];
+              col2[r2] = l;
+              const uniq2 = new Set(col2);
+              if(uniq2.size !== ROWS) continue;
+              // بررسی علوم
+              if(NO_REPEAT_IN_DAY.has(l) || NO_REPEAT_IN_DAY.has(other)){
+                const c1has = [matrix[0][c], matrix[1][c], matrix[2][c]]
+                  .filter(x => x === l).length;
+                const c2has = col2.filter(x => x === l).length;
+                if(NO_REPEAT_IN_DAY.has(l) && (c1has > 1 || c2has > 1)) continue;
+                const otherC1 = [matrix[0][c], matrix[1][c], matrix[2][c]];
+                otherC1[r] = other;
+                const oc1 = otherC1.filter(x => x === other).length;
+                const oc2 = col2.filter(x => x === other).length;
+                if(NO_REPEAT_IN_DAY.has(other) && (oc1 > 1 || oc2 > 1)) continue;
+              }
+              // تعویض
+              matrix[r][c] = other;
+              matrix[r2][c2] = l;
+              changed = true; done = true;
+            }
+          }
+        } else {
+          seen.set(l, r);
+        }
+      }
+    }
+    // بررسی علوم در یک روز
+    for(let c=0; c<N_DAYS; c++){
+      const count = [0,1,2].filter(r => matrix[r][c] === "علوم تجربی").length;
+      if(count > 1){
+        // یکی را با خانه‌ای در ستون دیگر عوض کن
+        let done = false;
+        for(let r=0; r<ROWS && !done; r++){
+          if(matrix[r][c] !== "علوم تجربی") continue;
+          for(let c2=0; c2<N_DAYS && !done; c2++){
+            if(c2 === c) continue;
+            for(let r2=0; r2<ROWS && !done; r2++){
+              const other = matrix[r2][c2];
+              if(other === "علوم تجربی") continue;
+              // بررسی تکرار در ستون c2
+              const col2 = [matrix[0][c2], matrix[1][c2], matrix[2][c2]];
+              col2[r2] = "علوم تجربی";
+              if(new Set(col2).size !== ROWS) continue;
+              // بررسی علوم در c2
+              if(col2.filter(x => x === "علوم تجربی").length > 1) continue;
+              matrix[r][c] = other;
+              matrix[r2][c2] = "علوم تجربی";
+              changed = true; done = true;
+            }
+          }
+        }
+      }
+    }
+    if(!changed) break;
+  }
+  return matrix;
+}
+
+/* بررسی اعتبار کروموزوم (بدون تکرار ستون و علوم در روز) */
+function chromosomeViolations(matrix){
+  let v = 0;
+  for(let c=0; c<N_DAYS; c++){
+    const col = [matrix[0][c], matrix[1][c], matrix[2][c]];
+    v += col.length - new Set(col).size;
+    const sci = col.filter(x => x === "علوم تجربی").length;
+    if(sci > 1) v += sci - 1;
+  }
+  return v;
+}
+
+/* ================= ارزیابی با معلمان ================= */
+/* grid: Map "clsIdx,r,c" -> {lesson, teacher} */
+function assignTeachers(chromosomes, tableGrades, teacherGrades,
+                        teacherLessons, availByDay, priority, rng){
+  const grid = new Map();
+  const empty = [];
+  const conflicts = [];
+
+  // برای هر کلاس/خانه یک معلم انتخاب کن
+  for(let t=0; t<chromosomes.length; t++){
+    const grade = tableGrades[t];
+    const mat = chromosomes[t];
+    for(let r=0; r<ROWS; r++){
+      for(let c=0; c<N_DAYS; c++){
+        const lesson = mat[r][c];
+        const key = `${t},${r},${c}`;
+        // معلمان مجاز: درس را دارند، پایه را دارند، آن روز در دسترس‌اند
+        const dayPool = availByDay[c];
+        let cands = dayPool.filter(n =>
+          teacherLessons[n].has(lesson) && teacherGrades[n].has(grade)
+        );
+        if(cands.length === 0){
+          grid.set(key, {lesson, teacher: null});
+          empty.push([t,r,c]);
+          continue;
+        }
+        // اولویت: معلمانی که در این زنگ/روز در کلاس دیگری نیستند
+        const busy = new Set();
+        for(const [k, cell] of grid){
+          if(!cell.teacher) continue;
+          const [tt, rr, cc] = k.split(",").map(Number);
+          if(cc === c && rr === r && cell.teacher) busy.add(cell.teacher);
+        }
+        const free = cands.filter(n => !busy.has(n));
+        const pool = free.length ? free : cands;
+        pool.sort((a,b) => (priority[a] ?? 999) - (priority[b] ?? 999));
+        const top = pool.slice(0, 2);
+        const name = top[Math.floor(rng()*top.length)];
+        grid.set(key, {lesson, teacher: name});
+      }
+    }
+  }
+  return {grid, empty, conflicts};
+}
+
+/* تخلفات: تکرار معلم در یک زنگ/روز بین کلاس‌ها + تکرار معلم در یک کلاس/روز */
+function countTeacherViolations(grid, nTables){
+  let v = 0;
+  for(let r=0; r<ROWS; r++){
+    for(let c=0; c<N_DAYS; c++){
+      const names = [];
+      for(let t=0; t<nTables; t++){
+        const cell = grid.get(`${t},${r},${c}`);
+        if(cell && cell.teacher) names.push(cell.teacher);
+      }
+      v += names.length - new Set(names).size;
+    }
+  }
+  for(let t=0; t<nTables; t++){
+    for(let c=0; c<N_DAYS; c++){
+      const names = [];
+      for(let r=0; r<ROWS; r++){
+        const cell = grid.get(`${t},${r},${c}`);
+        if(cell && cell.teacher) names.push(cell.teacher);
+      }
+      v += names.length - new Set(names).size;
+    }
+  }
+  return v;
+}
+
 /* ================= الگوریتم ژنتیک ================= */
 class GeneticOptimizer{
-  constructor(names, nTables, availablePerDay, tableGrades, teacherGrades,
-              teacherLessons, gradeLessonPref, popSize, generations, mutationRate=0.1){
-    this.names = names;
-    this.nTables = nTables;
-    this.avail = availablePerDay;
+  constructor(tableGrades, teacherGrades, teacherLessons, availByDay,
+              popSize, generations, mutationRate=0.15){
     this.tableGrades = tableGrades;
     this.teacherGrades = teacherGrades;
     this.teacherLessons = teacherLessons;
-    this.gradeLessonPref = gradeLessonPref;
-    const usedGrades = new Set(tableGrades);
-    this.active = names.filter(n =>
-      availablePerDay.some(d => d.includes(n)) &&
-      [...teacherGrades[n]].some(g => usedGrades.has(g)) &&
-      teacherLessons[n].size > 0
-    );
+    this.availByDay = availByDay;
+    this.nTables = tableGrades.length;
     this.popSize = popSize;
     this.generations = generations;
     this.mutationRate = mutationRate;
-    this.population = Array.from({length:popSize}, () => this._random());
-    this.bestChrom = null;
+
+    this.population = Array.from({length:popSize}, () => this._randomIndividual());
+    this.bestChromosomes = null;
     this.bestScore = -Infinity;
     this.gen = 0;
   }
-  _random(){
-    const ch = [...Array(this.names.length).keys()];
-    return shuffle(ch);
+  _randomIndividual(){
+    return Array.from({length:this.nTables}, () => makeChromosome());
   }
-  priority(chrom){
+  _priority(){
+    // اولویت تصادفی برای هر معلم
     const p = {};
-    chrom.forEach((idx, pos) => { p[this.names[idx]] = pos; });
+    this.allNames.forEach((n, i) => { p[n] = i; });
     return p;
   }
-  layout(chrom){
-    return buildLayout(this.nTables, this.avail, this.priority(chrom),
-                       this.tableGrades, this.teacherGrades,
-                       this.teacherLessons, this.gradeLessonPref);
-  }
-  evaluate(chrom){
-    const {grid, empty} = this.layout(chrom);
-    const {totals} = computeTotals(grid, this.names);
-    const vals = this.active.map(n => totals[n]);
-    const imbalance = pstdev(vals);
-    return -1000*empty.length
-           -1000*countViolations(grid, this.nTables)
-           -imbalance;
+  evaluate(individual){
+    const priority = this._priority();
+    const rng = mulberry32(12345 + this.gen);
+    const {grid, empty} = assignTeachers(
+      individual, this.tableGrades, this.teacherGrades,
+      this.teacherLessons, this.availByDay, priority, rng
+    );
+    let chromViol = 0;
+    for(const mat of individual) chromViol += chromosomeViolations(mat);
+    const teacherViol = countTeacherViolations(grid, this.nTables);
+    return -1000*empty.length - 1000*chromViol - 500*teacherViol;
   }
   _crossover(p1, p2){
-    const n = p1.length;
-    let a = Math.floor(Math.random()*n);
-    let b = Math.floor(Math.random()*n);
-    if(a > b) [a,b] = [b,a];
-    if(a === b) b = Math.min(n, a+1);
-    const child = new Array(n).fill(null);
-    for(let i=a; i<b; i++) child[i] = p1[i];
-    const inChild = new Set(child.filter(x => x !== null));
-    const fill = p2.filter(x => !inChild.has(x));
-    let fi = 0;
-    for(let i=0; i<n; i++) if(child[i] === null) child[i] = fill[fi++];
+    // ترکیب کلاس‌ها: هر کلاس از یکی از والدین
+    const child = [];
+    for(let t=0; t<this.nTables; t++){
+      const src = Math.random() < 0.5 ? p1[t] : p2[t];
+      child.push(src.map(row => row.slice()));
+    }
     return child;
   }
-  _mutate(ch){
-    if(Math.random() < this.mutationRate){
-      const i = Math.floor(Math.random()*ch.length);
-      let j = Math.floor(Math.random()*ch.length);
-      if(i === j) j = (j+1) % ch.length;
-      [ch[i],ch[j]] = [ch[j],ch[i]];
+  _mutate(ind){
+    if(Math.random() > this.mutationRate) return ind;
+    // یک کلاس تصادفی را جهش بده: دو خانه را عوض کن
+    const t = Math.floor(Math.random()*this.nTables);
+    const mat = ind[t];
+    for(let attempt=0; attempt<5; attempt++){
+      const r1 = Math.floor(Math.random()*ROWS);
+      const c1 = Math.floor(Math.random()*N_DAYS);
+      const r2 = Math.floor(Math.random()*ROWS);
+      const c2 = Math.floor(Math.random()*N_DAYS);
+      if(r1 === r2 && c1 === c2) continue;
+      [mat[r1][c1], mat[r2][c2]] = [mat[r2][c2], mat[r1][c1]];
+      repairChromosome(mat);
+      break;
     }
-    return ch;
+    return ind;
   }
   _tournament(scores, k=3){
     const n = this.population.length;
@@ -374,15 +446,18 @@ class GeneticOptimizer{
     for(const i of idx) if(scores[i] > scores[best]) best = i;
     return this.population[best];
   }
+  setNames(names){
+    this.allNames = names;
+  }
   step(){
-    const scores = this.population.map(ch => this.evaluate(ch));
+    const scores = this.population.map(ind => this.evaluate(ind));
     let bi = 0;
     for(let i=1; i<scores.length; i++) if(scores[i] > scores[bi]) bi = i;
     if(scores[bi] > this.bestScore){
       this.bestScore = scores[bi];
-      this.bestChrom = this.population[bi].slice();
+      this.bestChromosomes = this.population[bi].map(m => m.map(r => r.slice()));
     }
-    const next = [this.bestChrom.slice()];
+    const next = [this.bestChromosomes.map(m => m.map(r => r.slice()))];
     while(next.length < this.popSize){
       const p1 = this._tournament(scores);
       const p2 = this._tournament(scores);
@@ -405,14 +480,12 @@ const state = {
   gradeTVars: {},
   lessonChecks: {},
   lessonSummaries: {},
-  gradeLessonPref: {},
   cells: new Map(),
   ga: null,
   running: false,
   stopFlag: false,
   timer: null,
-  lastGrid: null,
-  refreshTimer: null
+  lastGrid: null
 };
 
 const $ = id => document.getElementById(id);
@@ -427,7 +500,6 @@ const el = (tag, attrs={}, ...children) => {
   for(const ch of children) e.appendChild(ch);
   return e;
 };
-
 function readInt(input, lo, hi, def){
   let v = parseInt(input.value, 10);
   if(isNaN(v)) return def;
@@ -449,29 +521,25 @@ function makeLessonDropdown(name){
 
   const checks = {};
   const btns = el("div", {class:"dd-btns"});
-  btns.appendChild(el("button", {
-    class:"small", text:"همه",
+  btns.appendChild(el("button", {class:"small", text:"همه",
     onclick: (ev) => {
       ev.stopPropagation();
       Object.values(checks).forEach(cb => cb.checked = true);
       updateAll();
-      scheduleRefresh();
     }
   }));
-  btns.appendChild(el("button", {
-    class:"small", text:"هیچ",
+  btns.appendChild(el("button", {class:"small", text:"هیچ",
     onclick: (ev) => {
       ev.stopPropagation();
       Object.values(checks).forEach(cb => cb.checked = false);
       updateAll();
-      scheduleRefresh();
     }
   }));
   panel.appendChild(btns);
 
   LESSONS.forEach(l => {
     const cb = el("input", {type:"checkbox"});
-    cb.addEventListener("change", () => { updateAll(); scheduleRefresh(); });
+    cb.addEventListener("change", updateAll);
     const lab = el("label", {}, cb, document.createTextNode(l));
     panel.appendChild(lab);
     checks[l] = cb;
@@ -480,8 +548,7 @@ function makeLessonDropdown(name){
   function updateAll(){
     const chosen = LESSONS.filter(l => checks[l].checked);
     btn.textContent = chosen.length === 0
-      ? "انتخاب درس‌ها…"
-      : `درس‌ها (${chosen.length})`;
+      ? "انتخاب درس‌ها…" : `درس‌ها (${chosen.length})`;
     const {text, full} = summarizeLessons(chosen);
     summary.textContent = text;
     summary.title = full;
@@ -508,7 +575,6 @@ document.addEventListener("click", () => {
     .forEach(p => p.classList.remove("open"));
 });
 
-/* ---------- ساخت/به‌روزرسانی ---------- */
 function readConfig(){
   const clsInputs = { "هفتم": $("cls7"), "هشتم": $("cls8"), "نهم": $("cls9") };
   const tables = [];
@@ -516,7 +582,7 @@ function readConfig(){
     const n = readInt(clsInputs[g], 0, MAX_CLASSES, 0);
     for(let k=1; k<=n; k++) tables.push({grade:g, cls:k});
   }
-  const nTeachers = readInt($("nTeachers"), 2, 40, 13);
+  const nTeachers = readInt($("nTeachers"), 2, 60, 15);
   const names = Array.from({length:nTeachers}, (_,i) => "t"+(i+1));
   return {tables, names};
 }
@@ -532,15 +598,8 @@ function buildAll(){
   state.nTables = tables.length;
   state.names = names;
 
-  state.gradeLessonPref = {
-    "هفتم": ["فارسی","ریاضی","علوم تجربی","مطالعات اجتماعی","پیام‌های آسمانی","آموزش قرآن","زبان انگلیسی","عربی","فرهنگ و هنر","کار و فناوری","تربیت بدنی","تفکر و سبک زندگی"],
-    "هشتم": ["فارسی","ریاضی","علوم تجربی","مطالعات اجتماعی","پیام‌های آسمانی","آموزش قرآن","زبان انگلیسی","عربی","فرهنگ و هنر","کار و فناوری","تربیت بدنی","تفکر و سبک زندگی"],
-    "نهم":  ["فارسی","ریاضی","علوم تجربی","مطالعات اجتماعی","پیام‌های آسمانی","آموزش قرآن","زبان انگلیسی","عربی","فرهنگ و هنر","کار و فناوری","تربیت بدنی","آمادگی دفاعی"]
-  };
-
   buildDayPanel();
   buildTables();
-  scheduleRefresh();
 }
 
 function buildDayPanel(){
@@ -567,7 +626,6 @@ function buildDayPanel(){
     for(let c=0; c<N_DAYS; c++){
       const cb = el("input", {type:"checkbox", class:"day-check"});
       cb.checked = true;
-      cb.addEventListener("change", scheduleRefresh);
       const td = el("td"); td.appendChild(cb);
       tr.appendChild(td);
       row.push(cb);
@@ -578,7 +636,6 @@ function buildDayPanel(){
     for(let g=0; g<GRADES.length; g++){
       const cb = el("input", {type:"checkbox", class:"day-check"});
       cb.checked = true;
-      cb.addEventListener("change", scheduleRefresh);
       const td = el("td"); td.appendChild(cb);
       tr.appendChild(td);
       grow.push(cb);
@@ -599,15 +656,18 @@ function buildDayPanel(){
 
   const trBtn = el("tr");
   const tdBtn = el("td", {colspan: String(1 + N_DAYS + GRADES.length + 1)});
-  tdBtn.appendChild(el("button", {text:"همه تیک روز/پایه", class:"small", onclick: () => { setAllDays(true); scheduleRefresh(); }}));
-  tdBtn.appendChild(el("button", {text:"هیچ روز/پایه", class:"small", onclick: () => { setAllDays(false); scheduleRefresh(); }}));
-  tdBtn.appendChild(el("button", {text:"همه درس‌ها", class:"small", onclick: () => { setAllLessons(true); scheduleRefresh(); }}));
-  tdBtn.appendChild(el("button", {text:"هیچ درس", class:"small", onclick: () => { setAllLessons(false); scheduleRefresh(); }}));
+  tdBtn.appendChild(el("button", {text:"همه تیک روز/پایه", class:"small",
+    onclick: () => { setAllDays(true); }}));
+  tdBtn.appendChild(el("button", {text:"هیچ روز/پایه", class:"small",
+    onclick: () => { setAllDays(false); }}));
+  tdBtn.appendChild(el("button", {text:"همه درس‌ها", class:"small",
+    onclick: () => { setAllLessons(true); }}));
+  tdBtn.appendChild(el("button", {text:"هیچ درس", class:"small",
+    onclick: () => { setAllLessons(false); }}));
   trBtn.appendChild(tdBtn); tbl.appendChild(trBtn);
 
   panel.appendChild(tbl);
 }
-
 function setAllDays(val){
   for(const row of Object.values(state.dayVars)) row.forEach(cb => cb.checked = val);
   for(const row of Object.values(state.gradeTVars)) row.forEach(cb => cb.checked = val);
@@ -633,7 +693,7 @@ function buildTables(){
     members.forEach((k) => {
       const lf = el("div", {class:"grade-table"});
       const cap = el("div", {
-        text: `${gname} - کلاس ${k} (ضریب ${COEFS[t % COEFS.length]})`,
+        text: `${gname} - کلاس ${k}`,
         style: "font-weight:bold;color:#1e6091;font-size:12px;padding:3px;"
       });
       lf.appendChild(cap);
@@ -654,7 +714,8 @@ function buildOneTable(t){
     const th = el("th");
     th.appendChild(document.createTextNode(d));
     th.appendChild(el("br"));
-    th.appendChild(el("span", {text:`(${PRIMES[c]})`, style:"font-size:10px;color:#555"}));
+    th.appendChild(el("span", {text:`(${[11,13,17,19,23][c]})`,
+      style:"font-size:10px;color:#555"}));
     thead.appendChild(th);
   });
   tbl.appendChild(thead);
@@ -686,18 +747,19 @@ function renderGrid(grid){
       div.classList.add("empty");
       continue;
     }
-    div.classList.remove("empty");
     const teacher = cell.teacher || "";
     const lesson = cell.lesson || "";
-    if(mode === "teacher"){
-      div.textContent = teacher;
-    } else if(mode === "lesson"){
-      div.textContent = lesson || "—";
+    div.classList.remove("empty");
+    if(mode === "lesson"){
+      div.textContent = lesson;
+    } else if(mode === "teacher"){
+      div.textContent = teacher || "—";
+      if(!teacher) div.classList.add("empty");
     } else {
-      div.appendChild(el("div", {text: teacher}));
-      div.appendChild(el("div", {class:"sub", text: lesson || "—"}));
+      div.appendChild(el("div", {text: lesson}));
+      div.appendChild(el("div", {class:"sub", text: teacher || "—"}));
+      if(!teacher) div.classList.add("empty");
     }
-    if(!lesson) div.classList.add("empty");
   }
 }
 
@@ -710,178 +772,57 @@ function clearAll(){
   $("log").textContent = "";
   $("liveSummary").innerHTML = "";
 }
-
 function logLine(text){
   const log = $("log");
   log.textContent += text + "\n";
   log.scrollTop = log.scrollHeight;
 }
 
-/* ---------- به‌روزرسانی خودکار ---------- */
-function scheduleRefresh(){
-  if(state.running) return;
-  if(state.refreshTimer) clearTimeout(state.refreshTimer);
-  state.refreshTimer = setTimeout(() => {
-    state.refreshTimer = null;
-    refreshAll();
-  }, 120);
-}
-
-/* ساخت یک چیدمان سریع با چند نسل کوتاه GA و نمایش نتیجه */
-function refreshAll(){
-  if(state.running) return;
-  const {tables, names} = readConfig();
-  if(tables.length === 0 || names.length === 0){
-    $("liveSummary").innerHTML = "";
-    return;
-  }
-  state.tables = tables;
-  state.nTables = tables.length;
-  state.names = names;
-
-  // اگر تعداد معلمان تغییر کرده، پنل روزها را بازسازی کن
-  const needRebuildPanel = Object.keys(state.dayVars).length !== names.length;
-  if(needRebuildPanel){
-    buildDayPanel();
-  }
-  // اگر تعداد کلاس‌ها تغییر کرده، جدول‌ها را بازسازی کن
-  const needRebuildTables = state.cells.size !== tables.length * ROWS * N_DAYS;
-  if(needRebuildTables){
-    buildTables();
-  }
-
-  const avail = [];
-  for(let c=0; c<N_DAYS; c++){
-    avail.push(names.filter(n => state.dayVars[n] && state.dayVars[n][c].checked));
-  }
-
-  const teacherGrades = {};
-  const teacherLessons = {};
-  for(const n of names){
-    teacherGrades[n] = new Set(
-      GRADES.filter((g, idx) => state.gradeTVars[n] && state.gradeTVars[n][idx].checked)
-    );
-    teacherLessons[n] = new Set(
-      LESSONS.filter(l => state.lessonChecks[n] && state.lessonChecks[n][l].checked)
-    );
-  }
-  const tableGrades = tables.map(x => x.grade);
-
-  // GA خیلی کوتاه برای به‌روزرسانی سریع (۲ نسل، جمعیت ۸)
-  const ga = new GeneticOptimizer(names, tables.length, avail, tableGrades,
-                                  teacherGrades, teacherLessons,
-                                  state.gradeLessonPref, 8, 2);
-  ga.step();
-  const {grid, empty} = ga.layout(ga.bestChrom);
-  renderGrid(grid);
-  updateLiveSummary(grid, empty);
-}
-
-function updateLiveSummary(grid, empty){
-  const {totals, counts} = computeTotals(grid, state.names);
-  const viol = countViolations(grid, state.nTables);
-  const active = state.names.filter(n =>
-    Object.values(state.dayVars[n] || {}).some(cb => cb.checked) &&
-    Object.values(state.lessonChecks[n] || {}).some(cb => cb.checked)
-  );
-  const vals = active.map(n => totals[n]);
-  const m = mean(vals);
-  const sd = pstdev(vals);
-
-  const wrap = $("liveSummary");
-  wrap.innerHTML = "";
-
-  const info = el("div", {
-    text: `خانه‌های خالی: ${empty.length} | تخلف تکرار: ${viol} | میانگین: ${m.toFixed(1)} | انحراف معیار: ${sd.toFixed(1)}`,
-    style: "font-size:11px;color:#1e6091;margin-bottom:4px;"
-  });
-  wrap.appendChild(info);
-
-  const tbl = el("table");
-  const thead = el("tr");
-  ["معلم","روزها","پایه","تعداد","ارزش","اختلاف","درس‌ها"].forEach(h =>
-    thead.appendChild(el("th", {text:h}))
-  );
-  tbl.appendChild(thead);
-
-  const sorted = [...state.names].sort((a,b) => totals[b]-totals[a]);
-  for(const n of sorted){
-    const tr = el("tr");
-    const days = (state.dayVars[n] || []).filter(cb => cb.checked).length;
-    let gl = "";
-    (state.gradeTVars[n] || []).forEach((cb, i) => { if(cb.checked) gl += String(7+i); });
-    if(!gl) gl = "-";
-    const diff = totals[n] - m;
-
-    tr.appendChild(el("td", {text:n}));
-    tr.appendChild(el("td", {text:`${days}/5`}));
-    tr.appendChild(el("td", {text:gl}));
-    tr.appendChild(el("td", {text:String(counts[n])}));
-    tr.appendChild(el("td", {text:String(totals[n])}));
-    const diffTxt = (diff >= 0 ? "+" : "") + diff.toFixed(1);
-    tr.appendChild(el("td", {
-      text: diffTxt,
-      style: diff > 0 ? "color:#0a7" : (diff < 0 ? "color:#a00" : "")
-    }));
-    const ls = LESSONS.filter(l => state.lessonChecks[n] && state.lessonChecks[n][l].checked).join("، ") || "-";
-    tr.appendChild(el("td", {text: ls, style:"font-size:10px;text-align:right;"}));
-    tbl.appendChild(tr);
-  }
-  wrap.appendChild(tbl);
-}
-
 /* ================= اجرا ================= */
-function runGA(){
-  if(state.running) return;
-
-  const {tables, names} = readConfig();
-  if(tables.length === 0){ alert("حداقل یک کلاس تعیین کنید."); return; }
-  state.tables = tables; state.nTables = tables.length; state.names = names;
-  if(Object.keys(state.dayVars).length !== names.length) buildDayPanel();
-  if(state.cells.size !== tables.length * ROWS * N_DAYS) buildTables();
-
-  const avail = [];
+function buildEnv(){
+  const availByDay = [];
   for(let c=0; c<N_DAYS; c++){
-    avail.push(names.filter(n => state.dayVars[n][c].checked));
+    availByDay.push(state.names.filter(n => state.dayVars[n][c].checked));
   }
-
-  clearAll();
-
   const teacherGrades = {};
   const teacherLessons = {};
-  for(const n of names){
+  for(const n of state.names){
     teacherGrades[n] = new Set(
       GRADES.filter((g, idx) => state.gradeTVars[n][idx].checked)
     );
     teacherLessons[n] = new Set(
       LESSONS.filter(l => state.lessonChecks[n][l].checked)
     );
-    if(teacherLessons[n].size === 0){
-      logLine(`⚠ معلم ${n} هیچ درسی انتخاب نکرده است؛ در چیدمان شرکت داده نمی‌شود.`);
-    }
   }
-  const tableGrades = tables.map(x => x.grade);
+  return {availByDay, teacherGrades, teacherLessons};
+}
 
-  for(const g of GRADES){
-    const cnt = tableGrades.filter(x => x === g).length;
-    if(!cnt) continue;
-    const need = Math.max(cnt, ROWS);
-    avail.forEach((pool, c) => {
-      const k = pool.filter(n => teacherGrades[n].has(g) && teacherLessons[n].size > 0).length;
-      if(k < need){
-        logLine(`⚠ پایه ${g}، ${DAYS[c]}: ${k} معلم؛ حداقل ${need} لازم است (خانه خالی ایجاد می‌شود)`);
-      }
-    });
+function runGA(){
+  if(state.running) return;
+  const {tables, names} = readConfig();
+  if(tables.length === 0){ alert("حداقل یک کلاس تعیین کنید."); return; }
+  state.tables = tables; state.nTables = tables.length; state.names = names;
+  if(Object.keys(state.dayVars).length !== names.length) buildDayPanel();
+  if(state.cells.size !== tables.length * ROWS * N_DAYS) buildTables();
+
+  clearAll();
+  const env = buildEnv();
+
+  // هشدار: معلمانی که هیچ درسی ندارند
+  for(const n of names){
+    if(env.teacherLessons[n].size === 0)
+      logLine(`⚠ معلم ${n} هیچ درسی انتخاب نکرده است.`);
   }
 
-  const gens = readInt($("nGens"), 10, 2000, 100);
-  const pop = readInt($("nPop"), 4, 200, 30);
+  const gens = readInt($("nGens"), 10, 5000, 300);
+  const pop = readInt($("nPop"), 4, 300, 40);
 
-  state.ga = new GeneticOptimizer(
-    names, tables.length, avail, tableGrades,
-    teacherGrades, teacherLessons, state.gradeLessonPref,
-    pop, gens
+  const ga = new GeneticOptimizer(
+    tables.map(x => x.grade), env.teacherGrades, env.teacherLessons,
+    env.availByDay, pop, gens
   );
+  ga.setNames(names);
+  state.ga = ga;
   state.running = true;
   state.stopFlag = false;
   $("btnRun").disabled = true;
@@ -892,7 +833,12 @@ function runGA(){
 function tick(){
   const ga = state.ga;
   const done = ga.step() || state.stopFlag;
-  const {grid, empty} = ga.layout(ga.bestChrom);
+  const priority = ga._priority();
+  const rng = mulberry32(999 + ga.gen);
+  const {grid, empty} = assignTeachers(
+    ga.bestChromosomes, ga.tableGrades, ga.teacherGrades,
+    ga.teacherLessons, ga.availByDay, priority, rng
+  );
   renderGrid(grid);
   updateLiveSummary(grid, empty);
 
@@ -914,40 +860,76 @@ function finish(grid, empty){
   $("btnRun").disabled = false;
   $("btnStop").disabled = true;
 
-  const {totals, counts} = computeTotals(grid, state.names);
-  const viol = countViolations(grid, state.nTables);
-  const active = state.ga.active;
-  const vals = active.map(n => totals[n]);
-  const m = mean(vals);
-  const sd = pstdev(vals);
-
-  const lessonsOf = {};
-  for(const n of state.names) lessonsOf[n] = new Set();
-  for(const [, cell] of grid){
-    if(cell && cell.teacher && cell.lesson) lessonsOf[cell.teacher].add(cell.lesson);
-  }
+  const chromViol = state.ga.bestChromosomes
+    .reduce((a, m) => a + chromosomeViolations(m), 0);
+  const teacherViol = countTeacherViolations(grid, state.nTables);
 
   const out = $("result");
   let txt = "";
-  txt += `کلاس‌ها: ${GRADES.map(g => `${g}=${state.tables.filter(x=>x.grade===g).length}`).join(", ")}`
-       + ` | معلمان: ${state.names.length}\n`;
-  txt += `خانه‌های خالی: ${empty.length} | تخلف تکرار: ${viol}\n`;
-  txt += `میانگین ارزش هر معلم: ${m.toFixed(1)} | انحراف معیار: ${sd.toFixed(1)}\n\n`;
-  txt += `${"معلم".padEnd(7)}${"روزها".padEnd(7)}${"پایه".padEnd(7)}${"تعداد".padEnd(7)}${"ارزش".padEnd(8)}${"اختلاف".padEnd(8)}${"درس‌ها"}\n`;
-  txt += "─".repeat(60) + "\n";
+  txt += `کلاس‌ها: ${state.nTables} | معلمان: ${state.names.length}\n`;
+  txt += `خانه‌های خالی: ${empty.length} | تخلف کروموزوم: ${chromViol} | تخلف معلم: ${teacherViol}\n`;
+  txt += `بهترین امتیاز: ${state.ga.bestScore.toFixed(1)}\n\n`;
+  txt += `برنامهٔ درسی هر کلاس (ماتریس ۳×۵):\n`;
+  state.ga.bestChromosomes.forEach((mat, t) => {
+    const tb = state.tables[t];
+    txt += `\n— ${tb.grade} کلاس ${tb.cls} —\n`;
+    for(let r=0; r<ROWS; r++){
+      txt += mat[r].map(l => (l || "-").padEnd(14)).join("") + "\n";
+    }
+  });
+  out.textContent = txt;
+}
+
+function updateLiveSummary(grid, empty){
+  const viol = countTeacherViolations(grid, state.nTables);
+  const chromViol = state.ga && state.ga.bestChromosomes
+    ? state.ga.bestChromosomes.reduce((a, m) => a + chromosomeViolations(m), 0)
+    : 0;
+
+  const wrap = $("liveSummary");
+  wrap.innerHTML = "";
+  const info = el("div", {
+    text: `خانه‌های خالی: ${empty.length} | تخلف کروموزوم: ${chromViol} | تخلف معلم: ${viol}`,
+    style: "font-size:11px;color:#1e6091;margin-bottom:4px;"
+  });
+  wrap.appendChild(info);
+
+  // خلاصهٔ بار معلم
+  const totals = {}, counts = {};
+  for(const n of state.names){ totals[n]=0; counts[n]=0; }
+  for(const [k, cell] of grid){
+    if(!cell || !cell.teacher) continue;
+    const [t,r,c] = k.split(",").map(Number);
+    totals[cell.teacher] += cellValue(r, c);
+    counts[cell.teacher] += 1;
+  }
+  const vals = state.names.map(n => totals[n]);
+  const m = mean(vals);
+  const tbl = el("table");
+  const thead = el("tr");
+  ["معلم","تعداد","ارزش","اختلاف","درس‌ها"].forEach(h =>
+    thead.appendChild(el("th", {text:h}))
+  );
+  tbl.appendChild(thead);
+  const lessonsOf = {};
+  for(const n of state.names) lessonsOf[n] = new Set();
+  for(const [, cell] of grid){
+    if(cell && cell.teacher) lessonsOf[cell.teacher].add(cell.lesson);
+  }
   const sorted = [...state.names].sort((a,b) => totals[b]-totals[a]);
   for(const n of sorted){
-    const days = state.dayVars[n].filter(cb => cb.checked).length;
-    let gl = "";
-    state.gradeTVars[n].forEach((cb, i) => { if(cb.checked) gl += String(7+i); });
-    if(!gl) gl = "-";
+    const tr = el("tr");
     const diff = totals[n] - m;
-    const ls = [...lessonsOf[n]].join("، ") || "-";
-    txt += `${n.padEnd(7)}${(days + "/5").padEnd(7)}${gl.padEnd(7)}${String(counts[n]).padEnd(7)}`
-         + `${String(totals[n]).padEnd(8)}${(diff >= 0 ? "+" : "") + diff.toFixed(1)}`
-         + `  ${ls}\n`;
+    tr.appendChild(el("td", {text:n}));
+    tr.appendChild(el("td", {text:String(counts[n])}));
+    tr.appendChild(el("td", {text:String(totals[n])}));
+    tr.appendChild(el("td", {text:(diff>=0?"+":"")+diff.toFixed(1),
+      style: diff>0?"color:#0a7":(diff<0?"color:#a00":"")}));
+    tr.appendChild(el("td", {text:[...lessonsOf[n]].join("، ") || "-",
+      style:"font-size:10px;text-align:right;"}));
+    tbl.appendChild(tr);
   }
-  out.textContent = txt;
+  wrap.appendChild(tbl);
 }
 
 /* ================= رویدادها ================= */
@@ -957,20 +939,6 @@ $("btnStop").addEventListener("click", () => { state.stopFlag = true; });
 $("btnClear").addEventListener("click", clearAll);
 $("viewMode").addEventListener("change", () => {
   if(state.lastGrid) renderGrid(state.lastGrid);
-});
-
-/* تغییر تعداد معلمان/کلاس‌ها/نسل‌ها/جمعیت => به‌روزرسانی خودکار */
-["nTeachers","cls7","cls8","cls9"].forEach(id => {
-  $(id).addEventListener("change", () => {
-    // اگر تعداد معلمان یا کلاس‌ها عوض شد، پنل/جدول‌ها را بازسازی کن
-    const {tables, names} = readConfig();
-    if(names.length !== state.names.length || tables.length !== state.tables.length){
-      state.tables = tables; state.nTables = tables.length; state.names = names;
-      buildDayPanel();
-      buildTables();
-    }
-    scheduleRefresh();
-  });
 });
 
 /* شروع */
